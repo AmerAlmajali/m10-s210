@@ -18,4 +18,81 @@
 # - coordinator depends on all four downstream services with
 #   condition: service_healthy.
 
-services: {}
+services:
+  coordinator:
+    build:
+      context: ./coordinator
+    container_name: coordinator
+    ports:
+      - "8000:8000"
+    depends_on:
+      classifier_svc:
+        condition: service_healthy
+      nlp_svc:
+        condition: service_healthy
+      kg_svc:
+        condition: service_healthy
+      rag_svc:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  classifier_svc:
+    build:
+      context: ./services/classifier_svc
+    container_name: classifier_svc
+    ports:
+      - "8001:8000"
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  nlp_svc:
+    build:
+      context: ./services/nlp_svc
+    container_name: nlp_svc
+    ports:
+      - "8002:8000"
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  kg_svc:
+    build:
+      context: ./services/kg_svc
+    container_name: kg_svc
+    ports:
+      - "8003:8000"
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  rag_svc:
+    build:
+      context: ./services/rag_svc
+    container_name: rag_svc
+    ports:
+      - "8004:8000"
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+networks:
+  default:
+    name: stretch_network
